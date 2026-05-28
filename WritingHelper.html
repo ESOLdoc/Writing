@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Writing Launcher</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #E2DDD4;
+    --border2: #CBC5B8;
+    --text: #1C1A17;
+    --text2: #6B6560;
+    --text3: #9C978F;
+    --accent: #2D6A4F;
+    --accent-bg: #EAF4EF;
+    --accent-border: #A8D5BC;
+    --accent-text: #1A4A35;
+    --warn: #7A4F1D;
+    --warn-bg: #FDF3E7;
+    --warn-border: #F4C87A;
+    --blue: #1D4E89;
+    --blue-bg: #EBF1F8;
+    --blue-border: #A8C4E0;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--text);
+  }
+  .tagline {
+    font-size: 14px;
+    color: var(--text3);
+    line-height: 1.5;
+  }
+
+  /* Steps */
+  .step {
+    margin-bottom: 1.75rem;
+  }
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--text);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-num.done { background: var(--accent); }
+  .step-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text2);
+  }
+
+  /* Controls */
+  .row { display: flex; gap: 8px; }
+  input[type="text"], select, textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    width: 100%;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  input[type="text"]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--border2);
+    box-shadow: 0 0 0 3px rgba(45,106,79,0.1);
+  }
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6560' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Buttons */
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.12s;
+    box-shadow: var(--shadow);
+  }
+  .btn:hover { background: var(--surface2); border-color: var(--border2); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #245C43; border-color: #245C43; }
+  .btn-sm {
+    font-size: 13px;
+    padding: 7px 13px;
+  }
+  .btn-ghost {
+    border-color: transparent;
+    box-shadow: none;
+    background: transparent;
+    color: var(--text2);
+  }
+  .btn-ghost:hover { background: var(--surface2); border-color: var(--border); color: var(--text); }
+
+  /* Starter cards */
+  .starters-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 520px) { .starters-grid { grid-template-columns: 1fr; } }
+
+  .starter-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text2);
+    text-align: left;
+    transition: all 0.12s;
+    box-shadow: var(--shadow);
+  }
+  .starter-card:hover { border-color: var(--border2); color: var(--text); background: var(--surface2); }
+  .starter-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    font-weight: 500;
+  }
+  .starter-card .topic-fill {
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .selected .topic-fill { color: var(--accent); }
+
+  /* Refresh row */
+  .refresh-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .hint-text {
+    font-size: 13px;
+    color: var(--text3);
+    font-style: italic;
+  }
+
+  /* Write area */
+  textarea {
+    min-height: 180px;
+    line-height: 1.75;
+    resize: vertical;
+    font-size: 15px;
+  }
+
+  /* Bottom bar */
+  .write-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .word-pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface2);
+    color: var(--text3);
+    border: 1px solid var(--border);
+    margin-left: auto;
+    transition: all 0.2s;
+  }
+  .word-pill.milestone {
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    border-color: var(--accent-border);
+    font-weight: 600;
+  }
+
+  /* Section divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  /* Conclusion section */
+  .conclusion-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .conclusion-section h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .conclusion-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 520px) { .conclusion-grid { grid-template-columns: 1fr; } }
+
+  /* AI section */
+  .ai-section {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+  }
+  .ai-locked {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .lock-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .ai-locked h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--warn);
+    margin-bottom: 4px;
+  }
+  .ai-locked p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+  .ai-unlocked h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .ai-unlocked {
+    background: var(--blue-bg);
+    border-color: var(--blue-border);
+  }
+  .coach-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 520px) { .coach-grid { grid-template-columns: 1fr; } }
+  .coach-card {
+    background: var(--surface);
+    border: 1px solid var(--blue-border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text2);
+    text-align: left;
+    transition: all 0.12s;
+  }
+  .coach-card:hover { border-color: var(--blue); color: var(--text); background: var(--blue-bg); }
+
+  /* Hidden */
+  .hidden { display: none !important; }
+
+  /* Success animation */
+  @keyframes pop { 0%{transform:scale(0.8);opacity:0} 60%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+  .pop { animation: pop 0.3s ease forwards; }
+
+  /* Essay type badge */
+  .type-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Milestone message */
+  .milestone-msg {
+    font-size: 13px;
+    color: var(--accent-text);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius);
+    padding: 8px 14px;
+    margin-top: 8px;
+    display: none;
+  }
+  .milestone-msg.show { display: block; }
+
+  footer {
+    margin-top: 3rem;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text3);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <h1>Writing Launcher</h1>
+    </div>
+    <p class="tagline">Pick your essay type, enter your topic, choose a starter — then just keep going.</p>
+  </div>
+
+  <!-- STEP 1: Essay type + topic -->
+  <div class="step" id="step1">
+    <div class="step-header">
+      <div class="step-num" id="num1">1</div>
+      <div class="step-title">Set up your essay</div>
+    </div>
+    <div class="two-col" style="margin-bottom:8px;">
+      <select id="essay-type" onchange="onTypeChange()">
+        <option value="">— Choose essay type —</option>
+        <option value="argumentative">Argumentative / Persuasive</option>
+        <option value="compare">Compare &amp; Contrast</option>
+        <option value="cause">Cause &amp; Effect</option>
+        <option value="expository">Expository (Explain / Inform)</option>
+        <option value="descriptive">Descriptive / Personal</option>
+        <option value="narrative">Narrative / Story</option>
+      </select>
+      <input type="text" id="topic-input" placeholder="Your topic (e.g. cell phone addiction)" />
+    </div>
+    <button class="btn btn-primary" onclick="loadStarters()" style="width:100%;">Generate sentence starters →</button>
+  </div>
+
+  <!-- STEP 2: Sentence starters -->
+  <div class="step hidden" id="step2">
+    <div class="step-header">
+      <div class="step-num" id="num2">2</div>
+      <div class="step-title">Pick your opening sentence</div>
+      <span class="type-badge" id="type-badge"></span>
+    </div>
+    <div class="refresh-row">
+      <p class="hint-text">It doesn't have to be perfect — just pick one and go.</p>
+      <button class="btn btn-ghost btn-sm" onclick="refreshStarters()">↻ Shuffle starters</button>
+    </div>
+    <div class="starters-grid" id="starters-grid"></div>
+  </div>
+
+  <!-- STEP 3: Write -->
+  <div class="step hidden" id="step3">
+    <div class="step-header">
+      <div class="step-num" id="num3">3</div>
+      <div class="step-title">Write — no fixing until the end</div>
+    </div>
+    <textarea id="essay-area" placeholder="Your starter will appear here. Just keep writing after it…" oninput="onType()"></textarea>
+    <div class="write-bar">
+      <button class="btn btn-sm" onclick="injectTransition()" title="Drop in a transition phrase to keep going">Stuck? Add a bridge →</button>
+      <button class="btn btn-ghost btn-sm" onclick="resetAll()">Start over</button>
+      <span class="word-pill" id="word-pill">0 words</span>
+    </div>
+    <div class="milestone-msg" id="milestone-msg"></div>
+  </div>
+
+  <!-- STEP 4: Conclusion starters -->
+  <div class="step hidden" id="step4">
+    <hr class="divider">
+    <div class="conclusion-section">
+      <h3>Ready to wrap up? — Conclusion starters</h3>
+      <div class="conclusion-grid" id="conclusion-grid"></div>
+    </div>
+  </div>
+
+  <!-- AI SECTION -->
+  <div style="margin-top:1.75rem;" id="ai-wrapper">
+    <hr class="divider">
+
+    <!-- LOCKED (default) -->
+    <div class="ai-section" id="ai-locked-section">
+      <div class="ai-locked">
+        <div class="lock-icon">🔒</div>
+        <div>
+          <h3>AI feedback — not yet unlocked</h3>
+          <p>Your tutor can unlock AI writing feedback for this tool. Once unlocked, you'll be able to open Claude.ai with your writing pre-loaded for coaching.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- UNLOCKED (set AI_UNLOCKED = true below) -->
+    <div class="ai-section ai-unlocked hidden" id="ai-unlocked-section">
+      <h3>AI writing coach — Claude.ai</h3>
+      <div class="coach-grid">
+        <button class="coach-card" onclick="openClaude('feedback')">📝 Get feedback on what I wrote</button>
+        <button class="coach-card" onclick="openClaude('stuck')">💬 I'm stuck — give me one next sentence</button>
+        <button class="coach-card" onclick="openClaude('good')">✅ Tell me one thing that's already good</button>
+        <button class="coach-card" onclick="openClaude('overthinking')">🧠 I'm overthinking — what am I trying to say?</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Writing Launcher · for students who think better out loud</footer>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  TUTOR SETTING — change false to true when
+//  a parent has approved AI access for this student
+// ─────────────────────────────────────────────
+const AI_UNLOCKED = true;
+// ─────────────────────────────────────────────
+
+// ── Starter database ──────────────────────────
+const STARTERS = {
+  argumentative: [
+    "One thing most people overlook about [TOPIC] is",
+    "The strongest argument for [TOPIC] is",
+    "Many people believe [TOPIC] is harmless, but the evidence shows",
+    "When it comes to [TOPIC], the facts are clear:",
+    "Anyone who has experienced [TOPIC] knows that",
+    "The real problem with [TOPIC] is not what people think — it is",
+    "Despite what some say, [TOPIC] is a serious issue because",
+    "If we ignore [TOPIC], the consequences will be",
+    "The most compelling reason to take [TOPIC] seriously is",
+    "Some argue [TOPIC] is fine, but they are missing the point that"
+  ],
+  compare: [
+    "At first glance, [TOPIC] and its alternative seem similar, but",
+    "The most important difference between [TOPIC] and the alternative is",
+    "While [TOPIC] has clear advantages, it also falls short in",
+    "Both sides of [TOPIC] share one thing in common:",
+    "What separates [TOPIC] from everything else is",
+    "When you look closely at [TOPIC], a pattern starts to emerge:",
+    "On the surface, [TOPIC] looks like a simple choice, but",
+    "The comparison between [TOPIC] and its opposite reveals",
+    "Unlike many issues, [TOPIC] has two sides that are both worth understanding:",
+    "Most people only see one side of [TOPIC], but a closer look shows"
+  ],
+  cause: [
+    "The main reason [TOPIC] happens is",
+    "[TOPIC] does not appear out of nowhere — it starts when",
+    "Most people do not realize that [TOPIC] is caused by",
+    "The effects of [TOPIC] can be seen everywhere, starting with",
+    "One small change that leads to [TOPIC] is",
+    "When [TOPIC] is left unaddressed, the result is",
+    "The chain of events that leads to [TOPIC] begins with",
+    "Understanding [TOPIC] means understanding what triggers it, and that is",
+    "Without realizing it, many people contribute to [TOPIC] by",
+    "[TOPIC] does not happen by accident — it is the result of"
+  ],
+  expository: [
+    "To understand [TOPIC], it helps to start with the basics:",
+    "[TOPIC] is more complex than most people realize, and here is why:",
+    "The key thing to know about [TOPIC] is",
+    "Most explanations of [TOPIC] miss the most important point, which is",
+    "Breaking down [TOPIC] into its parts reveals",
+    "At its core, [TOPIC] can be explained as",
+    "There are a few things everyone should know about [TOPIC], and the first is",
+    "When you examine [TOPIC] closely, a clear picture starts to form:",
+    "People often misunderstand [TOPIC], but the reality is",
+    "[TOPIC] makes more sense once you understand that"
+  ],
+  descriptive: [
+    "The first thing anyone notices about [TOPIC] is",
+    "[TOPIC] is hard to put into words, but the best way to describe it is",
+    "What makes [TOPIC] stand out is",
+    "When I think about [TOPIC], the first image that comes to mind is",
+    "There is something about [TOPIC] that is difficult to ignore — specifically,",
+    "To really understand [TOPIC], you have to experience the way it",
+    "The feeling of [TOPIC] is unlike anything else because",
+    "[TOPIC] looks one way from the outside, but up close it is",
+    "Some things about [TOPIC] are obvious, but what most people miss is",
+    "If I had to capture [TOPIC] in a single image, it would be"
+  ],
+  narrative: [
+    "It started with [TOPIC], and nothing was quite the same after that.",
+    "The moment [TOPIC] happened, I knew something had shifted.",
+    "Nobody warned me that [TOPIC] would change things the way it did.",
+    "Looking back, [TOPIC] was the turning point I did not see coming.",
+    "The day [TOPIC] happened was ordinary in every way — until it wasn't.",
+    "I have thought a lot about [TOPIC] since then, and what I remember most is",
+    "Before [TOPIC], I thought I understood how things worked.",
+    "There is one moment with [TOPIC] that I keep coming back to:",
+    "It was not a dramatic moment — just [TOPIC] — but it stayed with me.",
+    "If I had to pick one experience that shaped who I am, [TOPIC] would be it."
+  ]
+};
+
+const TRANSITIONS = {
+  argumentative: ["Furthermore,","This matters because","Critics might argue that","However,","The evidence shows that","What this really means is","To put it plainly,","In fact,","This is important because","On top of that,"],
+  compare: ["On the other hand,","By contrast,","Similarly,","Despite these differences,","Both share the quality of","Where they differ most is","In the same way,","This is the opposite of","What they have in common is","The key distinction is"],
+  cause: ["As a result,","This leads to","Because of this,","The next effect is","This happens because","One consequence is","That in turn causes","Which eventually leads to","This sets off a chain where","The outcome of this is"],
+  expository: ["For example,","To put it another way,","This means that","In other words,","A clear illustration of this is","What this tells us is","To break this down further,","Another way to understand this is","This can be seen when","Building on this,"],
+  descriptive: ["What stands out most is","Up close, you can see","The feeling is similar to","Beyond that,","What makes this vivid is","To make this clearer,","The detail that sticks with me is","Looking more carefully,","Adding to this,","What this brings to mind is"],
+  narrative: ["What happened next was","I didn't expect","That was the moment","Looking back,","What I didn't know then was","The strange part was","Right after that,","All I could think was","Without warning,","And somehow,"]
+};
+
+const CONCLUSIONS = {
+  argumentative: ["Ultimately, the evidence makes one thing clear:", "In the end, [TOPIC] comes down to a simple choice:", "The case for [TOPIC] is stronger than most people realize, and that is why", "When all the arguments are considered, the conclusion is obvious:", "This is why [TOPIC] deserves more attention than it gets:"],
+  compare: ["After weighing both sides, what becomes clear about [TOPIC] is", "The comparison reveals something important: [TOPIC] ultimately", "In the end, the differences between [TOPIC] and its alternative point to one truth:", "Taken together, these similarities and differences suggest that [TOPIC]", "What this comparison shows, more than anything, is"],
+  cause: ["Understanding the causes of [TOPIC] points toward one conclusion:", "The chain of cause and effect around [TOPIC] ends with", "When you trace [TOPIC] back to its roots, the solution becomes clearer:", "All of these causes lead to the same place — a world where [TOPIC]", "The most important takeaway about [TOPIC] is that it can be changed if"],
+  expository: ["In summary, [TOPIC] is best understood as", "Knowing this about [TOPIC] changes the way we should think about", "The more you understand [TOPIC], the clearer it becomes that", "All of this explains why [TOPIC] matters more than most people realize:", "To put it simply, [TOPIC] is important because"],
+  descriptive: ["More than anything else, [TOPIC] leaves you with the sense that", "What [TOPIC] ultimately reveals is", "Long after experiencing [TOPIC], what lingers most is", "If [TOPIC] could speak, it would say", "The most lasting impression of [TOPIC] is"],
+  narrative: ["Looking back on [TOPIC], what I understand now that I didn't then is", "That experience with [TOPIC] taught me", "I still think about [TOPIC], and what stays with me is", "In the end, [TOPIC] changed the way I see", "The lesson I took from [TOPIC] was simple:"]
+};
+
+const TYPE_LABELS = {
+  argumentative: "Argumentative",
+  compare: "Compare & Contrast",
+  cause: "Cause & Effect",
+  expository: "Expository",
+  descriptive: "Descriptive",
+  narrative: "Narrative"
+};
+
+const MILESTONES = [
+  { words: 30, msg: "30 words — you're moving. Keep it going." },
+  { words: 75, msg: "75 words — that's a solid paragraph. Nice work." },
+  { words: 150, msg: "150 words — you're doing great. Don't stop now." },
+  { words: 250, msg: "250 words — that's nearly a full page. You've got this." }
+];
+
+// ── State ─────────────────────────────────────
+let currentType = "";
+let currentTopic = "";
+let shownStarters = [];
+let selectedStarter = "";
+let lastMilestone = 0;
+
+// ── Init ──────────────────────────────────────
+window.onload = () => {
+  if (AI_UNLOCKED) {
+    document.getElementById('ai-locked-section').classList.add('hidden');
+    document.getElementById('ai-unlocked-section').classList.remove('hidden');
+  }
+};
+
+// ── Helpers ───────────────────────────────────
+function getTopic() {
+  return document.getElementById('topic-input').value.trim();
+}
+
+function fillTopic(str) {
+  const t = getTopic();
+  if (!t) return str;
+  return str.replace(/\[TOPIC\]/g, `<span class="topic-fill">${t}</span>`);
+}
+
+function fillTopicPlain(str) {
+  const t = getTopic();
+  if (!t) return str.replace(/\[TOPIC\]/g, "your topic");
+  return str.replace(/\[TOPIC\]/g, t);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pick(arr, n) {
+  return shuffle(arr).slice(0, n);
+}
+
+// ── Step 1 ────────────────────────────────────
+function onTypeChange() {
+  currentType = document.getElementById('essay-type').value;
+}
+
+function loadStarters() {
+  currentType = document.getElementById('essay-type').value;
+  currentTopic = getTopic();
+  if (!currentType) { alert("Please choose an essay type first."); return; }
+  if (!currentTopic) { document.getElementById('topic-input').focus(); return; }
+
+  renderStarters();
+  document.getElementById('step2').classList.remove('hidden');
+  document.getElementById('type-badge').textContent = TYPE_LABELS[currentType];
+  document.getElementById('num1').classList.add('done');
+  document.getElementById('step2').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderStarters() {
+  const pool = STARTERS[currentType] || [];
+  shownStarters = pick(pool, 6);
+  const grid = document.getElementById('starters-grid');
+  grid.innerHTML = '';
+  shownStarters.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'starter-card';
+    btn.innerHTML = fillTopic(s) + '…';
+    const plain = fillTopicPlain(s);
+    btn.onclick = () => selectStarter(plain, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function refreshStarters() {
+  renderStarters();
+  selectedStarter = '';
+  document.getElementById('step3').classList.add('hidden');
+  document.getElementById('step4').classList.add('hidden');
+}
+
+// ── Step 2 ────────────────────────────────────
+function selectStarter(starter, btn) {
+  selectedStarter = starter;
+  document.querySelectorAll('.starter-card').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  const area = document.getElementById('essay-area');
+  area.value = starter + ' ';
+  area.setSelectionRange(area.value.length, area.value.length);
+
+  document.getElementById('step3').classList.remove('hidden');
+  document.getElementById('num2').classList.add('done');
+  area.focus();
+  document.getElementById('step3').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  updateWordCount();
+  renderConclusions();
+}
+
+// ── Step 3 ────────────────────────────────────
+function onType() {
+  updateWordCount();
+  checkMilestones();
+}
+
+function updateWordCount() {
+  const words = countWords();
+  const pill = document.getElementById('word-pill');
+  pill.textContent = words + (words === 1 ? ' word' : ' words');
+  const hit = MILESTONES.filter(m => words >= m.words).pop();
+  if (hit) pill.classList.add('milestone'); else pill.classList.remove('milestone');
+
+  if (words >= 50) {
+    document.getElementById('step4').classList.remove('hidden');
+  }
+}
+
+function countWords() {
+  const val = document.getElementById('essay-area').value.trim();
+  return val ? val.split(/\s+/).filter(w => w.length > 0).length : 0;
+}
+
+function checkMilestones() {
+  const words = countWords();
+  const hit = MILESTONES.filter(m => words >= m.words && m.words > lastMilestone).pop();
+  const msgEl = document.getElementById('milestone-msg');
+  if (hit) {
+    lastMilestone = hit.words;
+    msgEl.textContent = hit.msg;
+    msgEl.classList.add('show', 'pop');
+    setTimeout(() => msgEl.classList.remove('pop'), 400);
+  }
+}
+
+function injectTransition() {
+  const pool = TRANSITIONS[currentType] || TRANSITIONS.expository;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const area = document.getElementById('essay-area');
+  const cur = area.value.trimEnd();
+  area.value = cur + (cur.length > 0 ? ' ' : '') + pick + ' ';
+  area.setSelectionRange(area.value.length, area.value.length);
+  area.focus();
+}
+
+// ── Conclusion ────────────────────────────────
+function renderConclusions() {
+  const pool = CONCLUSIONS[currentType] || [];
+  const picks = pick(pool, 4);
+  const grid = document.getElementById('conclusion-grid');
+  grid.innerHTML = '';
+  picks.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'starter-card';
+    btn.style.fontSize = '13px';
+    btn.innerHTML = fillTopic(s) + '…';
+    const plain = fillTopicPlain(s);
+    btn.onclick = () => appendConclusion(plain, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function appendConclusion(text, btn) {
+  const area = document.getElementById('essay-area');
+  const cur = area.value.trimEnd();
+  area.value = cur + (cur.length > 0 ? '\n\n' : '') + text + ' ';
+  area.setSelectionRange(area.value.length, area.value.length);
+  area.focus();
+  document.querySelectorAll('#conclusion-grid .starter-card').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// ── AI ─────────────────────────────────────────
+function openClaude(mode) {
+  const text = document.getElementById('essay-area').value.trim();
+  const type = TYPE_LABELS[currentType] || 'essay';
+  const topic = currentTopic || 'the topic';
+  let prompt = '';
+
+  if (mode === 'feedback') {
+    prompt = `I'm a 9th grade student working on a ${type} essay about "${topic}". Here's what I have so far:\n\n${text}\n\nPlease give me ONE thing that is already working well in what I wrote, and ONE specific, concrete next step I can take. Do not rewrite anything for me. Keep it short and encouraging.`;
+  } else if (mode === 'stuck') {
+    prompt = `I'm a 9th grade student writing a ${type} essay about "${topic}" and I'm stuck. Here's what I have:\n\n${text}\n\nGive me just ONE sentence I could write next. Don't write a paragraph — just one sentence to keep me going.`;
+  } else if (mode === 'good') {
+    prompt = `I'm a 9th grade student and I just wrote this for my ${type} essay on "${topic}":\n\n${text}\n\nTell me just one thing that is already good about what I wrote. Be specific and honest.`;
+  } else if (mode === 'overthinking') {
+    prompt = `I'm a 9th grade student writing a ${type} essay on "${topic}" and I think I'm overthinking it. Here's what I have:\n\n${text}\n\nIn one sentence, what is the main point I seem to be trying to make?`;
+  }
+
+  const url = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
+  window.open(url, '_blank');
+}
+
+// ── Reset ─────────────────────────────────────
+function resetAll() {
+  document.getElementById('essay-area').value = '';
+  document.getElementById('word-pill').textContent = '0 words';
+  document.getElementById('word-pill').classList.remove('milestone');
+  document.getElementById('milestone-msg').classList.remove('show');
+  document.getElementById('milestone-msg').textContent = '';
+  document.getElementById('step3').classList.add('hidden');
+  document.getElementById('step4').classList.add('hidden');
+  lastMilestone = 0;
+  document.querySelectorAll('.starter-card').forEach(b => b.classList.remove('selected'));
+  selectedStarter = '';
+}
+</script>
+</body>
+</html>
